@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bilderrätsel · À travers les cases</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9f3e8;color:#27233c;font:16px/1.5 "DM Sans",system-ui,sans-serif}main{max-width:990px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:14px;font-weight:800;margin-bottom:26px}.mark{display:inline-grid;place-items:center;width:32px;height:32px;background:#5741a5;color:white;border-radius:9px;margin-right:8px}.intro{background:#291e49;color:#fff6e8;border-radius:26px;padding:clamp(21px,5vw,42px);margin-bottom:20px}.intro p{margin:8px 0 0;color:#e9dcf6}.kicker{color:#ffba92;font-size:.77rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}h1{font:clamp(2.2rem,7vw,4.2rem)/1.04 Georgia,serif;margin:6px 0}h2{margin:0 0 6px;font-size:1.35rem}p{margin:0 0 12px}.muted{color:#625975}.panel{background:#fffcf6;border:1px solid #e5dced;border-radius:22px;padding:clamp(15px,3vw,25px)}.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.83fr);gap:20px;align-items:start}.picture{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 43%,#fff9d8 0%,var(--sky,#f9c8a2) 57%,var(--edge,#da8f9b) 100%);container-type:inline-size}.art{position:absolute;inset:0;display:grid;place-items:center;font:64cqw/1 "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;user-select:none}.tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:2px;background:#eee3fc}.tiles:has(.open){background:transparent}.tile{border-radius:0;color:#ede5fa;background:#574197;padding:0;min-height:0}.tile:nth-child(3n){background:#49357f}.tile.open{visibility:hidden}.tile:hover{background:#6b53b4}.picture[data-theme="world"]{--sky:#addbd8;--edge:#80a8d0}.metrics{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-weight:750;margin-bottom:14px}.pill{background:#eee6fb;color:#452c80;border-radius:8px;padding:3px 8px}.choices{display:grid;gap:8px;margin:16px 0}.choices button{text-align:left}.choice,.secondary{background:#eee7f7;color:#352654}.choice.correct{background:#d5efdf;color:#124b30}.choice.wrong{background:#f9ded9;color:#7c2e22}button{font:750 .93rem system-ui;padding:11px 14px;border:0;border-radius:10px;min-height:42px;background:#5741a5;color:white;cursor:pointer}button:hover{filter:brightness(.92)}button:disabled{cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #b64e20;outline-offset:3px}.setup{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.setup label{display:grid;gap:4px;font-weight:700}select{font:inherit;padding:8px;border:1px solid #bdb1cd;border-radius:9px;color:inherit;background:#fff;min-height:42px}.results{margin-top:18px}.results ul{margin:6px 0 14px;padding-left:22px}.feedback{min-height:1.5em;font-weight:700}.feedback:empty{display:none}[hidden]{display:none!important}@media(max-width:690px){main{padding:14px}.game{grid-template-columns:1fr}.picture{max-width:430px;margin:auto}header{margin-bottom:15px}}
+</style>
+<main>
+<header><span><span class="mark" aria-hidden="true">▦</span>Bilderrätsel</span><button class="secondary" id="restart" hidden>Changer de pack</button></header>
+<section class="intro"><span class="kicker">Jeu de l’image cachée</span><h1>À travers les cases</h1><p>Révèle un morceau de l’image, puis choisis parmi quatre réponses. Chaque case ouverte te coûte 5 points.</p></section>
+<section class="panel" id="setup">
+<h2>Choisis ta manche</h2><p class="muted">Chaque bonne réponse rapporte jusqu’à 100 points. Une mauvaise réponse vaut 0.</p>
+<form class="setup" id="start"><label>Pack<select id="pack"><option value="animals">Animaux</option><option value="world">Autour du monde</option></select></label><label>Nombre d’images<select id="count"><option>3</option><option>1</option><option>2</option></select></label><button>Jouer</button></form>
+</section>
+<section class="game" id="game" hidden>
+<div class="panel"><div class="metrics"><span id="progress"></span><span class="pill" id="tiles-count"></span></div>
+<div class="picture" id="picture"><div class="art" id="art" aria-hidden="true"></div><div class="tiles" id="tiles" role="group" aria-label="Cases de l’image"></div></div></div>
+<div class="panel"><div class="metrics"><span class="pill" id="possible" aria-live="polite"></span><span id="score"></span></div><h2 id="question">Que vois-tu ?</h2><div class="choices" id="choices"></div><p class="feedback" id="feedback" role="status"></p><button id="next" hidden>Image suivante</button></div>
+</section>
+<section class="panel results" id="results" hidden><h2 id="result-title" tabindex="-1">Bilan de la manche</h2><p id="result"></p><ul id="review"></ul><button id="again">Rejouer</button></section>
+</main>
+<script>
+const packs = {
+  animals: [
+    ['🐘','Éléphant','Rhinocéros','Hippopotame','Girafe'],
+    ['🦩','Flamant rose','Perroquet','Cygne','Autruche'],
+    ['🐢','Tortue','Caméléon','Crocodile','Grenouille']
+  ],
+  world: [
+    ['🗽','Statue de la Liberté','Tour Eiffel','Big Ben','Colisée'],
+    ['🗼','Tour de Tokyo','Tour de Pise','Atomium','Big Ben'],
+    ['🗿','Moai de l’île de Pâques','Sphinx de Gizeh','Mont Rushmore','Arc de Triomphe']
+  ]
+};
+const get = id => document.getElementById(id);
+let round;
+
+function shuffled(items) {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index--) {
+    const swap = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[swap]] = [copy[swap], copy[index]];
+  }
+  return copy;
+}
+
+function pointsFor(openCount) {
+  return 100 - openCount * 5;
+}
+
+function showQuestion() {
+  const [symbol, correct, ...otherChoices] = round.images[round.index];
+  let openCount = 0;
+  let answered = false;
+  get('progress').textContent = 'Image ' + (round.index + 1) + ' / ' + round.images.length;
+  get('picture').dataset.theme = round.pack;
+  get('art').textContent = symbol;
+  get('feedback').textContent = '';
+  get('next').hidden = true;
+  const tiles = get('tiles');
+  const choices = get('choices');
+  tiles.replaceChildren();
+  choices.replaceChildren();
+  function updateMetrics() {
+    get('tiles-count').textContent = openCount + ' / 16 cases ouvertes';
+    get('possible').textContent = pointsFor(openCount) + ' points possibles';
+    get('score').textContent = 'Score : ' + round.score;
+  }
+  for (let index = 0; index < 16; index++) {
+    const tile = document.createElement('button');
+    tile.className = 'tile';
+    tile.textContent = '·';
+    tile.setAttribute('aria-label', 'Révéler la case ' + (index + 1));
+    tile.addEventListener('click', () => {
+      if (answered || tile.disabled) return;
+      tile.classList.add('open');
+      tile.disabled = true;
+      openCount++;
+      updateMetrics();
+      (tiles.querySelector('button:not(:disabled)') || choices.firstElementChild).focus();
+    });
+    tiles.append(tile);
+  }
+  for (const answer of shuffled([correct, ...otherChoices])) {
+    const choice = document.createElement('button');
+    choice.className = 'choice';
+    choice.textContent = answer;
+    choice.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
+      const right = answer === correct;
+      const earned = right ? pointsFor(openCount) : 0;
+      round.score += earned;
+      round.answers.push({correct, right, earned, openCount});
+      for (const button of tiles.children) {
+        button.classList.add('open');
+        button.disabled = true;
+      }
+      for (const button of choices.children) {
+        button.disabled = true;
+        if (button.textContent === correct) button.classList.add('correct');
+      }
+      if (!right) choice.classList.add('wrong');
+      get('feedback').textContent = right ? 'Bien joué ! +' + earned + ' points.' : 'La réponse était « ' + correct + ' ». 0 point.';
+      updateMetrics();
+      get('possible').textContent = earned + ' points gagnés';
+      get('next').textContent = round.index + 1 === round.images.length ? 'Voir le bilan' : 'Image suivante';
+      get('next').hidden = false;
+      get('next').focus();
+    });
+    choices.append(choice);
+  }
+  updateMetrics();
+  tiles.firstElementChild.focus();
+}
+
+get('start').addEventListener('submit', event => {
+  event.preventDefault();
+  const pack = get('pack').value;
+  round = {pack, images:shuffled(packs[pack]).slice(0, Number(get('count').value)), index:0, score:0, answers:[]};
+  get('setup').hidden = true;
+  get('game').hidden = false;
+  get('restart').hidden = false;
+  showQuestion();
+});
+
+get('next').addEventListener('click', () => {
+  round.index++;
+  if (round.index < round.images.length) {
+    showQuestion();
+    return;
+  }
+  get('game').hidden = true;
+  get('results').hidden = false;
+  const right = round.answers.filter(answer => answer.right).length;
+  get('result').textContent = round.score + ' points · ' + right + ' bonne(s) réponse(s) sur ' + round.answers.length;
+  get('review').replaceChildren();
+  for (const answer of round.answers) {
+    const row = document.createElement('li');
+    row.textContent = answer.correct + ' · ' + answer.openCount + ' case(s) ouverte(s) · ' + answer.earned + ' points';
+    get('review').append(row);
+  }
+  get('result-title').focus();
+});
+
+function backToSetup() {
+  get('game').hidden = true;
+  get('results').hidden = true;
+  get('restart').hidden = true;
+  get('setup').hidden = false;
+  get('pack').focus();
+}
+get('restart').addEventListener('click', backToSetup);
+get('again').addEventListener('click', backToSetup);
+</script>
+</html>
