@@ -10,14 +10,10 @@
 <main>
 <header><span><span class="mark" aria-hidden="true">▦</span>Bilderrätsel</span><button class="secondary" id="restart" hidden>Thema wechseln</button></header>
 <section class="stories" aria-labelledby="stories-title">
-<h1 id="stories-title">User Stories</h1>
-<div class="story-grid">
-<article class="story"><h2>Eine Runde zusammenstellen</h2><p>Als Spieler möchte ich ein Thema und die Anzahl der Bilder wählen, damit ich meine Spielrunde selbst gestalten kann.</p></article>
-<article class="story"><h2>Das Motiv erkennen</h2><p>Als Spieler möchte ich einzelne Felder aufdecken und eine Antwort wählen, damit ich das Motiv mit möglichst wenigen Hinweisen erraten kann.</p></article>
-<article class="story"><h2>Mein Ergebnis ansehen</h2><p>Als Spieler möchte ich nach der Runde meine Punkte und richtigen Antworten sehen, damit ich meine Leistung einschätzen kann.</p></article>
-</div>
+<h1 id="stories-title">User Story</h1>
+<article class="story" aria-live="polite" aria-atomic="true"><h2 id="story-title">Eine Runde zusammenstellen</h2><p id="story-text">Als Spieler möchte ich ein Thema und die Anzahl der Bilder wählen, damit ich meine Spielrunde selbst gestalten kann.</p></article>
 </section>
-<section class="intro" aria-labelledby="demo-title"><h2 id="demo-title">Prototyp ausprobieren</h2><p>Decke das Bild Stück für Stück auf und wähle eine von vier Antworten. Jedes geöffnete Feld kostet 5 Punkte.</p></section>
+<section class="intro" id="game-instructions" aria-labelledby="demo-title" hidden><h2 id="demo-title">Das verdeckte Motiv finden</h2><p>Decke das Bild Stück für Stück auf und wähle eine von vier Antworten. Jedes geöffnete Feld kostet 5 Punkte.</p></section>
 <section class="panel" id="setup">
 <h2>Deine Spielrunde</h2><p class="muted">Für eine richtige Antwort gibt es bis zu 100 Punkte. Eine falsche Antwort bringt 0 Punkte.</p>
 <form class="setup" id="start"><label>Thema<select id="pack"><option value="animals">Tiere</option><option value="world">Rund um die Welt</option></select></label><label>Anzahl der Bilder<select id="count"><option>3</option><option>1</option><option>2</option></select></label><button>Spielen</button></form>
@@ -45,6 +41,18 @@ const packs = {
 const get = id => document.getElementById(id);
 let round;
 
+function showStory(screen) {
+  const stories = {
+    setup: ['Eine Runde zusammenstellen', 'Als Spieler möchte ich ein Thema und die Anzahl der Bilder wählen, damit ich meine Spielrunde selbst gestalten kann.'],
+    game: ['Das Motiv erkennen', 'Als Spieler möchte ich einzelne Felder aufdecken und eine Antwort wählen, damit ich das Motiv mit möglichst wenigen Hinweisen erraten kann.'],
+    results: ['Mein Ergebnis ansehen', 'Als Spieler möchte ich nach der Runde meine Punkte und richtigen Antworten sehen, damit ich meine Leistung einschätzen kann.']
+  };
+  const [title, text] = stories[screen];
+  get('story-title').textContent = title;
+  get('story-text').textContent = text;
+  get('game-instructions').hidden = screen !== 'game';
+}
+
 function shuffled(items) {
   const copy = [...items];
   for (let index = copy.length - 1; index > 0; index--) {
@@ -59,6 +67,7 @@ function pointsFor(openCount) {
 }
 
 function showQuestion() {
+  showStory('game');
   const [symbol, correct, ...otherChoices] = round.images[round.index];
   let openCount = 0;
   let answered = false;
@@ -142,6 +151,7 @@ get('next').addEventListener('click', () => {
   }
   get('game').hidden = true;
   get('results').hidden = false;
+  showStory('results');
   const right = round.answers.filter(answer => answer.right).length;
   get('result').textContent = round.score + ' Punkte · ' + right + ' richtig von ' + round.answers.length;
   get('review').replaceChildren();
@@ -154,6 +164,7 @@ get('next').addEventListener('click', () => {
 });
 
 function backToSetup() {
+  showStory('setup');
   get('game').hidden = true;
   get('results').hidden = true;
   get('restart').hidden = true;
