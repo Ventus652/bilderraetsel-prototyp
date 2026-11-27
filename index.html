@@ -1,178 +1,34 @@
-<!doctype html>
-<html lang="de">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bilderrätsel · Verdeckte Bilder</title>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#574197"><title>Bilderrätsel · Dein Spiel. Dein Fortschritt.</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f9f3e8;color:#27233c;font:16px/1.5 "DM Sans",system-ui,sans-serif}main{max-width:990px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:14px;font-weight:800;margin-bottom:26px}.mark{display:inline-grid;place-items:center;width:32px;height:32px;background:#5741a5;color:white;border-radius:9px;margin-right:8px}.intro{background:#291e49;color:#fff6e8;border-radius:26px;padding:clamp(21px,5vw,42px);margin-bottom:20px}.intro p{margin:8px 0 0;color:#e9dcf6}.kicker{color:#ffba92;font-size:.77rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}h1{font:clamp(2.2rem,7vw,4.2rem)/1.04 Georgia,serif;margin:6px 0}h2{margin:0 0 6px;font-size:1.35rem}p{margin:0 0 12px}.muted{color:#625975}.panel{background:#fffcf6;border:1px solid #e5dced;border-radius:22px;padding:clamp(15px,3vw,25px)}.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.83fr);gap:20px;align-items:start}.picture{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 43%,#fff9d8 0%,var(--sky,#f9c8a2) 57%,var(--edge,#da8f9b) 100%);container-type:inline-size}.art{position:absolute;inset:0;display:grid;place-items:center;font:64cqw/1 "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;user-select:none}.tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:2px;background:#eee3fc}.tiles:has(.open){background:transparent}.tile{border-radius:0;color:#ede5fa;background:#574197;padding:0;min-height:0}.tile:nth-child(3n){background:#49357f}.tile.open{visibility:hidden}.tile:hover{background:#6b53b4}.picture[data-theme="world"]{--sky:#addbd8;--edge:#80a8d0}.metrics{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-weight:750;margin-bottom:14px}.pill{background:#eee6fb;color:#452c80;border-radius:8px;padding:3px 8px}.choices{display:grid;gap:8px;margin:16px 0}.choices button{text-align:left}.choice,.secondary{background:#eee7f7;color:#352654}.choice.correct{background:#d5efdf;color:#124b30}.choice.wrong{background:#f9ded9;color:#7c2e22}button{font:750 .93rem system-ui;padding:11px 14px;border:0;border-radius:10px;min-height:42px;background:#5741a5;color:white;cursor:pointer}button:hover{filter:brightness(.92)}button:disabled{cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #b64e20;outline-offset:3px}.setup{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.setup label{display:grid;gap:4px;font-weight:700}select{font:inherit;padding:8px;border:1px solid #bdb1cd;border-radius:9px;color:inherit;background:#fff;min-height:42px}.results{margin-top:18px}.results ul{margin:6px 0 14px;padding-left:22px}.feedback{min-height:1.5em;font-weight:700}.feedback:empty{display:none}[hidden]{display:none!important}@media(max-width:690px){main{padding:14px}.game{grid-template-columns:1fr}.picture{max-width:430px;margin:auto}header{margin-bottom:15px}}
-.stories{margin:0 0 24px}.stories h1{font:700 clamp(1.8rem,4vw,2.5rem)/1.15 system-ui,sans-serif;color:#291e49;margin:0 0 16px}.story-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.story{background:#fffcf6;border:1px solid #e5dced;border-radius:18px;padding:20px}.story h2{font-size:1.05rem;color:#574197;margin:0 0 10px}.story p{margin:0;line-height:1.55}.intro{padding:20px 24px;border-radius:18px}.intro h2{font-size:1.5rem;margin:0}.intro p{margin-top:6px}@media(max-width:690px){.story-grid{grid-template-columns:1fr}.story{padding:16px}}
-</style>
-<main>
-<header><span><span class="mark" aria-hidden="true">▦</span>Bilderrätsel</span><button class="secondary" id="restart" hidden>Thema wechseln</button></header>
-<section class="stories" aria-labelledby="stories-title">
-<h1 id="stories-title">User Story</h1>
-<article class="story" aria-live="polite" aria-atomic="true"><h2 id="story-title">Eine Runde zusammenstellen</h2><p id="story-text">Als Spieler möchte ich ein Thema und die Anzahl der Bilder wählen, damit ich meine Spielrunde selbst gestalten kann.</p></article>
-</section>
-<section class="intro" id="game-instructions" aria-labelledby="demo-title" hidden><h2 id="demo-title">Das verdeckte Motiv finden</h2><p>Decke das Bild Stück für Stück auf und wähle eine von vier Antworten. Jedes geöffnete Feld kostet 5 Punkte.</p></section>
-<section class="panel" id="setup">
-<h2>Deine Spielrunde</h2><p class="muted">Für eine richtige Antwort gibt es bis zu 100 Punkte. Eine falsche Antwort bringt 0 Punkte.</p>
-<form class="setup" id="start"><label>Thema<select id="pack"><option value="animals">Tiere</option><option value="world">Rund um die Welt</option></select></label><label>Anzahl der Bilder<select id="count"><option>3</option><option>1</option><option>2</option></select></label><button>Spielen</button></form>
-</section>
-<section class="game" id="game" hidden>
-<div class="panel"><div class="metrics"><span id="progress"></span><span class="pill" id="tiles-count"></span></div>
-<div class="picture" id="picture"><div class="art" id="art" aria-hidden="true"></div><div class="tiles" id="tiles" role="group" aria-label="Felder des Bildes"></div></div></div>
-<div class="panel"><div class="metrics"><span class="pill" id="possible" aria-live="polite"></span><span id="score"></span></div><h2 id="question">Was erkennst du?</h2><div class="choices" id="choices"></div><p class="feedback" id="feedback" role="status"></p><button id="next" hidden>Nächstes Bild</button></div>
-</section>
-<section class="panel results" id="results" hidden><h2 id="result-title" tabindex="-1">Rundenergebnis</h2><p id="result"></p><ul id="review"></ul><button id="again">Noch einmal spielen</button></section>
-</main>
-<script>
-const packs = {
-  animals: [
-    ['🐘','Elefant','Nashorn','Nilpferd','Giraffe'],
-    ['🦩','Flamingo','Papagei','Schwan','Strauß'],
-    ['🐢','Schildkröte','Chamäleon','Krokodil','Frosch']
-  ],
-  world: [
-    ['🗽','Freiheitsstatue','Eiffelturm','Big Ben','Kolosseum'],
-    ['🗼','Fernsehturm Tokio','Schiefer Turm von Pisa','Atomium','Big Ben'],
-    ['🗿','Moai der Osterinsel','Sphinx von Gizeh','Mont Rushmore','Triumphbogen in Paris']
-  ]
-};
-const get = id => document.getElementById(id);
-let round;
-
-function showStory(screen) {
-  const stories = {
-    setup: ['Eine Runde zusammenstellen', 'Als Spieler möchte ich ein Thema und die Anzahl der Bilder wählen, damit ich meine Spielrunde selbst gestalten kann.'],
-    game: ['Das Motiv erkennen', 'Als Spieler möchte ich einzelne Felder aufdecken und eine Antwort wählen, damit ich das Motiv mit möglichst wenigen Hinweisen erraten kann.'],
-    results: ['Mein Ergebnis ansehen', 'Als Spieler möchte ich nach der Runde meine Punkte und richtigen Antworten sehen, damit ich meine Leistung einschätzen kann.']
-  };
-  const [title, text] = stories[screen];
-  get('story-title').textContent = title;
-  get('story-text').textContent = text;
-  get('game-instructions').hidden = screen !== 'game';
-}
-
-function shuffled(items) {
-  const copy = [...items];
-  for (let index = copy.length - 1; index > 0; index--) {
-    const swap = Math.floor(Math.random() * (index + 1));
-    [copy[index], copy[swap]] = [copy[swap], copy[index]];
-  }
-  return copy;
-}
-
-function pointsFor(openCount) {
-  return 100 - openCount * 5;
-}
-
-function showQuestion() {
-  showStory('game');
-  const [symbol, correct, ...otherChoices] = round.images[round.index];
-  let openCount = 0;
-  let answered = false;
-  get('progress').textContent = 'Bild ' + (round.index + 1) + ' / ' + round.images.length;
-  get('picture').dataset.theme = round.pack;
-  get('art').textContent = symbol;
-  get('feedback').textContent = '';
-  get('next').hidden = true;
-  const tiles = get('tiles');
-  const choices = get('choices');
-  tiles.replaceChildren();
-  choices.replaceChildren();
-  function updateMetrics() {
-    get('tiles-count').textContent = openCount + ' / 16 Felder geöffnet';
-    get('possible').textContent = pointsFor(openCount) + ' Punkte möglich';
-    get('score').textContent = 'Punktestand: ' + round.score;
-  }
-  for (let index = 0; index < 16; index++) {
-    const tile = document.createElement('button');
-    tile.className = 'tile';
-    tile.textContent = '·';
-    tile.setAttribute('aria-label', 'Feld aufdecken ' + (index + 1));
-    tile.addEventListener('click', () => {
-      if (answered || tile.disabled) return;
-      tile.classList.add('open');
-      tile.disabled = true;
-      openCount++;
-      updateMetrics();
-      (tiles.querySelector('button:not(:disabled)') || choices.firstElementChild).focus();
-    });
-    tiles.append(tile);
-  }
-  for (const answer of shuffled([correct, ...otherChoices])) {
-    const choice = document.createElement('button');
-    choice.className = 'choice';
-    choice.textContent = answer;
-    choice.addEventListener('click', () => {
-      if (answered) return;
-      answered = true;
-      const right = answer === correct;
-      const earned = right ? pointsFor(openCount) : 0;
-      round.score += earned;
-      round.answers.push({correct, right, earned, openCount});
-      for (const button of tiles.children) {
-        button.classList.add('open');
-        button.disabled = true;
-      }
-      for (const button of choices.children) {
-        button.disabled = true;
-        if (button.textContent === correct) button.classList.add('correct');
-      }
-      if (!right) choice.classList.add('wrong');
-      get('feedback').textContent = right ? 'Richtig! +' + earned + ' Punkte.' : 'Die richtige Antwort lautet „' + correct + '“. 0 Punkte.';
-      updateMetrics();
-      get('possible').textContent = earned + ' Punkte gewonnen';
-      get('next').textContent = round.index + 1 === round.images.length ? 'Ergebnis ansehen' : 'Nächstes Bild';
-      get('next').hidden = false;
-      get('next').focus();
-    });
-    choices.append(choice);
-  }
-  updateMetrics();
-  tiles.firstElementChild.focus();
-}
-
-get('start').addEventListener('submit', event => {
-  event.preventDefault();
-  const pack = get('pack').value;
-  round = {pack, images:shuffled(packs[pack]).slice(0, Number(get('count').value)), index:0, score:0, answers:[]};
-  get('setup').hidden = true;
-  get('game').hidden = false;
-  get('restart').hidden = false;
-  showQuestion();
-});
-
-get('next').addEventListener('click', () => {
-  round.index++;
-  if (round.index < round.images.length) {
-    showQuestion();
-    return;
-  }
-  get('game').hidden = true;
-  get('results').hidden = false;
-  showStory('results');
-  const right = round.answers.filter(answer => answer.right).length;
-  get('result').textContent = round.score + ' Punkte · ' + right + ' richtig von ' + round.answers.length;
-  get('review').replaceChildren();
-  for (const answer of round.answers) {
-    const row = document.createElement('li');
-    row.textContent = answer.correct + ' · ' + answer.openCount + ' Felder geöffnet · ' + answer.earned + ' Punkte';
-    get('review').append(row);
-  }
-  get('result-title').focus();
-});
-
-function backToSetup() {
-  showStory('setup');
-  get('game').hidden = true;
-  get('results').hidden = true;
-  get('restart').hidden = true;
-  get('setup').hidden = false;
-  get('pack').focus();
-}
-get('restart').addEventListener('click', backToSetup);
-get('again').addEventListener('click', backToSetup);
-</script>
-</html>
+:root{--paper:#f9f3e8;--surface:#fffaf4;--ink:#302543;--purple:#574197;--muted:#74637e;--lavender:#eee5f7;--peach:#f6e6d5;--border:#e6ddeb}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Arial,sans-serif}button,input{font:inherit}button{cursor:pointer;border:0}button:disabled{cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #b75d31;outline-offset:4px}h1{font:clamp(32px,5vw,40px)/1.08 Georgia,serif;margin:0 0 10px;font-weight:400}h2{font-size:21px;line-height:1.25;margin:26px 0 12px}p{margin:8px 0;color:var(--muted)}small,.small{font-size:14px;line-height:1.45}.app{width:min(100% - 40px,460px);margin:32px auto;min-height:740px;background:var(--surface);padding:24px 28px 16px;border-radius:28px;box-shadow:0 12px 48px #30254308;display:flex;flex-direction:column}.app.game-screen{width:min(100% - 40px,540px)}header{display:flex;align-items:center;justify-content:space-between;margin:10px 0 30px;color:var(--purple);gap:16px}.brand{background:none;color:inherit;padding:0;font-size:18px;font-weight:700;display:flex;gap:8px;align-items:center}.brand span{font-size:24px;line-height:1}.status-dot{width:9px;height:9px;border-radius:50%;background:var(--purple)}.back{background:var(--lavender);color:var(--purple);border-radius:8px;padding:7px 10px;font-size:14px}.content{flex:1}.primary,.secondary,.quiet{display:block;width:100%;padding:14px 16px;border-radius:12px;min-height:48px;font-size:16px;font-weight:700;margin-top:12px;background:var(--purple);color:#fff}.secondary{background:var(--lavender);color:var(--purple)}.quiet{background:transparent;color:var(--muted);font-size:14px;font-weight:400}.primary:hover{background:#49357f}.secondary:hover{background:#e4d7f1}.form{margin-top:28px}label{display:block;font-size:14px;font-weight:700;margin:15px 0 6px}input{width:100%;border:1px solid #dcd0e8;background:#fff;border-radius:10px;padding:13px 12px;min-height:48px;color:var(--ink)}.demo-note{font-size:14px;margin-top:17px;line-height:1.5}.pill{display:inline-block;padding:6px 11px;background:var(--lavender);border-radius:8px;color:var(--purple);font-size:14px;font-weight:700}.cards{display:grid;gap:12px;margin-top:24px}.theme-card{display:flex;align-items:center;gap:15px;width:100%;text-align:left;padding:17px;background:#f0e8f7;border:1px solid transparent;border-radius:15px;color:var(--ink)}.theme-card.peach{background:var(--peach)}.theme-card:hover{border-color:var(--purple)}.symbol{font:38px/1.1 'Segoe UI Emoji','Apple Color Emoji',sans-serif;flex:0 0 44px;text-align:center}.theme-card strong{display:block;font-size:19px}.theme-card small{display:block;color:var(--muted);margin-top:3px}.chevron{margin-left:auto;font-size:22px;color:var(--purple)}.resume{margin-top:26px;padding-top:4px}.resume p{font-size:15px}.nav{display:flex;justify-content:space-around;gap:6px;border-top:1px solid var(--border);padding-top:14px;margin-top:30px}.nav button{flex:1;color:var(--muted);background:transparent;padding:10px 2px;font-size:14px;border-radius:8px}.nav button[aria-current=page]{color:var(--purple);font-weight:700;background:#f2eafa}.round-options{display:flex;gap:10px;margin:16px 0 26px}.round-options button{flex:1;padding:14px 0;background:var(--lavender);color:var(--purple);border-radius:11px;font-weight:700}.round-options button[aria-pressed=true]{background:var(--purple);color:white}.config-title{margin-top:20px}.config-help{margin:28px 0 24px}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.topline strong{font-size:15px}.game-title{font-size:32px}.scene{position:relative;aspect-ratio:1;background:radial-gradient(ellipse,#fff9df,#f3b99e);border-radius:18px;overflow:hidden;margin-top:16px;isolation:isolate;container-type:inline-size}.animal{position:absolute;inset:0;display:grid;place-items:center;font:66cqw/1 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;user-select:none}.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:2px}.grid button{border-radius:0;background:var(--purple);color:#ddd0f0;padding:0;min-width:0;min-height:0;font-size:18px}.grid button:nth-child(3n){background:#49357f}.grid button:hover{background:#7359b5}.grid button.open{visibility:hidden}.answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0 12px}.answers button{border-radius:11px;background:var(--lavender);padding:13px 12px;min-height:48px;color:var(--ink);text-align:left;font-size:15px;font-weight:700;overflow-wrap:anywhere}.answers button:hover:not(:disabled){background:#e1d3ee}.answers .good{background:#d6ebd8;color:#275834}.answers .wrong{background:#f7ded8;color:#812e24}.hint{font-size:14px}.game-footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px}.game-footer button{padding:9px 12px;background:var(--lavender);border-radius:9px;color:var(--purple);font-size:14px}.score{font:84px/1 Georgia,serif;color:var(--purple);margin:26px 0 2px}.bar{height:8px;background:#ece4f2;border-radius:9px;margin:18px 0}.bar span{display:block;height:100%;background:#7354b0;border-radius:9px}.row{display:flex;gap:10px;align-items:stretch}.row>*{flex:1;min-width:0}.metric{background:#efe7f7;padding:16px 14px;border-radius:14px}.metric strong{display:block;color:var(--purple);font-size:30px;line-height:1.2;margin-bottom:6px}.metric span{font-size:15px}.badge{display:flex;align-items:center;gap:14px;background:var(--peach);border-radius:15px;padding:17px;margin-top:12px}.star{font-size:37px;color:var(--ink)}.badge strong{display:block;font-size:19px}.badge small{display:block;color:var(--muted)}.badge.locked{background:#f0eaf3;opacity:.65}.avatar{width:80px;height:80px;display:grid;place-items:center;background:#eadbf8;border-radius:26px;color:var(--purple);font:34px Georgia;margin-bottom:15px;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.profile-actions{margin-top:18px}.profile-actions button{font-size:14px;padding:12px 7px}.history{list-style:none;margin:18px 0 0;padding:0}.history li{padding:15px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:16px}.history strong{color:var(--purple)}.empty{padding:22px 0;line-height:1.6}.catalog-item{background:#f0e8f7;border-radius:14px;padding:17px;margin-top:12px}.catalog-item .secondary{background:#fffaf4}.catalog-item p{font-size:14px}.notice{color:#8b362b;background:#fae7df;border-radius:10px;padding:10px;font-size:14px}[hidden]{display:none!important}@media(max-width:540px){body{background:var(--surface)}.app,.app.game-screen{width:100%;margin:0;padding:22px 22px 16px;border-radius:0;box-shadow:none;min-height:100svh}header{margin-top:8px}.nav{margin-top:28px}.content{padding-bottom:8px}}@media(prefers-reduced-motion:no-preference){.content{animation:appear .2s ease-out}@keyframes appear{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+</style></head><body><main class="app" id="app"></main><script>
+const $=id=>document.getElementById(id),key='bilderraetsel-demo-v2';
+const packs={
+ animals:{name:'Tiere',icon:'🐘',items:[['🐘','Elefant'],['🦩','Flamingo'],['🐢','Schildkröte'],['🦒','Giraffe'],['🦁','Löwe'],['🐼','Panda'],['🦊','Fuchs'],['🐧','Pinguin'],['🐬','Delfin'],['🦋','Schmetterling'],['🐙','Oktopus'],['🦓','Zebra'],['🦏','Nashorn'],['🦛','Nilpferd'],['🐊','Krokodil'],['🦉','Eule'],['🦔','Igel'],['🐝','Biene'],['🦜','Papagei'],['🦘','Känguru']]},
+ food:{name:'Essen',icon:'🍓',items:[['🍓','Erdbeere'],['🍍','Ananas'],['🍉','Wassermelone'],['🥝','Kiwi'],['🥑','Avocado'],['🍒','Kirschen'],['🍇','Trauben'],['🍋','Zitrone'],['🥕','Karotte'],['🥦','Brokkoli'],['🌽','Mais'],['🍆','Aubergine'],['🍕','Pizza'],['🥨','Brezel'],['🥐','Croissant'],['🧀','Käse'],['🍔','Hamburger'],['🍩','Donut'],['🍰','Torte'],['🍦','Softeis']]},
+ world:{name:'Sehenswürdigkeiten',icon:'🗼',items:[['🗽','Freiheitsstatue'],['🗼','Fernsehturm Tokio'],['🗿','Moai der Osterinsel'],['🏰','Schloss'],['🕌','Moschee'],['⛩️','Torii'],['🕋','Kaaba'],['⛪','Kirche'],['🛕','Hindutempel'],['🏯','Japanische Burg'],['🏛️','Antiker Tempel'],['🎡','Riesenrad'],['🌉','Brücke bei Nacht'],['⛲','Springbrunnen'],['🏟️','Stadion'],['🗻','Berg Fuji'],['🌋','Vulkan'],['🏝️','Tropeninsel'],['🏜️','Wüste'],['🏔️','Schneebedeckter Berg']]}}
+let saved;try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch{}
+let data={name:'Lea',photo:'',collection:['animals','food'],history:[],round:null,...saved};
+let screen='login',selected='animals',count=5,authMode='login',returnScreen='themes',loggedIn=false;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{}};
+const shuffle=items=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const points=()=>100-data.round.open.length*5;
+function nav(active){return '<nav class="nav" aria-label="Hauptnavigation">'+[['themes','Themen'],['stats','Statistik'],['profile','Profil']].map(([id,label])=>`<button data-go="${id}" ${active===id?'aria-current="page"':''}>${label}</button>`).join('')+'</nav>'}
+function shell(content,{active,back=false,game=false}={}){$('app').className='app'+(game?' game-screen':'');$('app').innerHTML=`<header><button class="brand" id="brand" aria-label="Bilderrätsel – Startseite"><span aria-hidden="true">▦</span>Bilderrätsel</button>${back?'<button class="back" id="back">Zurück</button>':'<span class="status-dot" aria-hidden="true"></span>'}</header><div class="content">${content}</div>${active?nav(active):''}`;$('brand').onclick=()=>go(loggedIn?'themes':'login');if($('back'))$('back').onclick=()=>go(screen==='config'||screen==='catalog'?'themes':returnScreen);document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+function go(next){screen=next;render();window.scrollTo({top:0,behavior:'instant'})}
+function render(){({login:renderLogin,themes:renderThemes,config:renderConfig,play:renderPlay,result:renderResult,stats:renderStats,profile:renderProfile,edit:renderEdit,catalog:renderCatalog})[screen]()}
+function renderLogin(){const registering=authMode==='register';shell(`<h1>Dein Spiel.<br>Dein Fortschritt.</h1><p>Mit deinem Konto überall weiterspielen.</p><form class="form" id="auth"><h2>${registering?'Konto erstellen':'Anmelden'}</h2>${registering?'<label for="name">Dein Name</label><input id="name" autocomplete="off" placeholder="Lea" maxlength="30" required>':''}<label for="email">E-Mail</label><input id="email" type="email" autocomplete="off" value="lea@beispiel.de" required><label for="password">Passwort</label><input id="password" type="password" autocomplete="off" placeholder="Demo-Passwort" required minlength="4"><button class="primary" type="submit">${registering?'Konto erstellen':'Anmelden'}</button></form><button class="secondary" id="auth-switch">${registering?'Zur Anmeldung':'Konto erstellen'}</button><p class="demo-note">Demo-Zugang: Verwende eine Beispiel-E-Mail und ein beliebiges Passwort mit mindestens 4 Zeichen. Bitte keine echten Zugangsdaten eingeben.</p><p class="small">Dein Fortschritt bleibt in diesem Browser gespeichert.</p>`);$('auth-switch').onclick=()=>{authMode=registering?'login':'register';renderLogin()};$('auth').onsubmit=e=>{e.preventDefault();if(registering)data.name=$('name').value.trim()||'Lea';$('password').value='';save();loggedIn=true;go('themes')}}
+function renderThemes(){const r=data.round;shell(`<h1>Deine Themen</h1><p>Worauf hast du heute Lust?</p><div class="cards">${data.collection.map((id,i)=>`<button class="theme-card ${i%2?'peach':''}" data-pack="${id}"><span class="symbol" aria-hidden="true">${packs[id].icon}</span><span><strong>${packs[id].name}</strong><small>${packs[id].items.length} Bilder in deiner Sammlung</small></span><span class="chevron" aria-hidden="true">›</span></button>`).join('')}${!data.collection.includes('world')?'<button class="theme-card peach" data-pack="world"><span class="symbol" aria-hidden="true">🗼</span><span><strong>Sehenswürdigkeiten</strong><small>20 Bilder zum Entdecken</small></span><span class="chevron" aria-hidden="true">›</span></button>':''}</div><button class="secondary" id="catalog">Weitere Pakete entdecken</button>${r?`<section class="resume"><h2>Deine letzte Runde</h2><p>${packs[r.pack].name} · Bild ${r.index+1} von ${r.images.length} · ${r.score} Punkte</p><button class="primary" id="resume">Runde fortsetzen</button></section>`:'<p class="small" style="margin-top:24px">Wähle ein Thema und starte deine erste Runde.</p>'}`,{active:'themes'});document.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>{selected=b.dataset.pack;count=5;go('config')});$('catalog').onclick=()=>go('catalog');if($('resume'))$('resume').onclick=()=>go('play')}
+function renderConfig(){shell(`<span class="pill">Thema ${packs[selected].name}</span><h1 class="config-title">Deine Runde</h1><h2>Wie viele Bilder?</h2><div class="round-options" role="group" aria-label="Anzahl der Bilder">${[5,10,20].map(n=>`<button data-count="${n}" aria-pressed="${count===n}">${n}</button>`).join('')}</div><p class="config-help">Jedes Bild erscheint höchstens einmal.</p><button class="primary" id="start">Runde starten</button><p class="small">Zufällige Bilder ohne Wiederholung.</p>${data.round?'<p class="small" style="margin-top:24px">Beim Start einer neuen Runde wird die unterbrochene Runde ersetzt.</p>':''}`,{back:true});document.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{count=Number(b.dataset.count);renderConfig()});$('start').onclick=()=>{data.round={id:Date.now(),pack:selected,images:shuffle(packs[selected].items).slice(0,count),index:0,score:0,answers:[],open:[],choice:null,options:null};save();go('play')}}
+function renderPlay(){const r=data.round;if(!r){go('themes');return}const [symbol,correct]=r.images[r.index],answered=r.choice!==null,right=r.choice===correct;if(!r.options){r.options=shuffle([correct,...shuffle(packs[r.pack].items.filter(x=>x[1]!==correct)).slice(0,3).map(x=>x[1])]);save()}shell(`<div class="topline"><span class="pill">${packs[r.pack].name}</span><strong>Bild ${r.index+1} / ${r.images.length}</strong></div><h1 class="game-title">${answered?(right?'Richtig erkannt!':'Die Auflösung'):'Was erkennst du?'}</h1><p id="game-metrics" aria-live="polite">${r.open.length} Felder offen · <strong>${answered?(right?points():0)+' Punkte gewonnen':points()+' Punkte möglich'}</strong></p><div class="scene"><div class="animal" aria-hidden="true">${symbol}</div><div class="grid" role="group" aria-label="Verdecktes Bild">${Array.from({length:16},(_,i)=>`<button data-tile="${i}" class="${answered||r.open.includes(i)?'open':''}" aria-label="Feld ${i+1} aufdecken" ${answered||r.open.includes(i)?'disabled':''}>·</button>`).join('')}</div></div><div class="answers" role="group" aria-label="Antwortmöglichkeiten">${r.options.map((answer,i)=>`<button data-answer="${i}" class="${answered&&answer===correct?'good':answered&&answer===r.choice?'wrong':''}" ${answered?'disabled':''}>${answered&&answer===correct?'✓ ':''}${esc(answer)}</button>`).join('')}</div>${answered?`<p role="status">${right?'Gut erkannt!':'Richtig ist: '+esc(correct)+'.'}</p><button class="primary" id="next">${r.index+1===r.images.length?'Ergebnis ansehen':'Nächstes Bild'}</button>`:'<p class="hint">Eine Antwort zählt pro Bild.</p>'}<div class="game-footer"><button id="pause">Runde pausieren</button><span class="small">${r.score} Punkte insgesamt</span></div>`,{game:true});document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.tile);if(r.choice!==null||r.open.includes(i))return;r.open.push(i);save();b.classList.add('open');b.disabled=true;$('game-metrics').innerHTML=`${r.open.length} Felder offen · <strong>${points()} Punkte möglich</strong>`});document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{if(r.choice!==null)return;r.choice=r.options[Number(b.dataset.answer)];const earned=r.choice===correct?points():0;r.score+=earned;r.answers.push({correct,right:r.choice===correct,earned,open:r.open.length});save();renderPlay()});$('pause').onclick=()=>go('themes');if($('next'))$('next').onclick=()=>{if(r.index+1<r.images.length){r.index++;r.open=[];r.choice=null;r.options=null;save();go('play')}else{const result={id:r.id,pack:r.pack,score:r.score,answers:r.answers,date:new Date().toISOString()};if(!data.history.some(x=>x.id===r.id))data.history.unshift(result);data.history=data.history.slice(0,100);data.round=null;save();go('result')}}}
+function renderResult(){const r=data.history[0];if(!r){go('themes');return}const right=r.answers.filter(a=>a.right).length,total=r.answers.length,percent=Math.round(right/total*100),average=(r.answers.reduce((n,a)=>n+a.open,0)/total).toLocaleString('de-DE',{maximumFractionDigits:1});shell(`<span class="pill">Runde abgeschlossen</span><h1 style="margin-top:20px">${right?'Gut erkannt!':'Weiter geht’s!'}</h1><p>${packs[r.pack].name} · ${total} Bilder</p><div class="score">${r.score}</div><p>Punkte</p><div class="bar" aria-hidden="true"><span style="width:${percent}%"></span></div><p><strong>${right} von ${total} Bildern richtig</strong></p><div class="row" style="margin-top:24px"><div class="metric"><strong>${average}</strong><span>Ø offene Felder</span></div><div class="metric"><strong>${percent} %</strong><span>Richtige Antworten</span></div></div>${right?'<div class="badge"><span class="star" aria-hidden="true">★</span><span><strong>Erster Treffer</strong><small>Dein erstes Bild erkannt</small></span></div>':''}<button class="primary" id="again">Noch eine Runde</button><button class="secondary" data-go="stats">Statistik ansehen</button>`);$('again').onclick=()=>{selected=r.pack;go('config')}}
+function totals(){const all=data.history.flatMap(r=>r.answers);return {rounds:data.history.length,best:Math.max(0,...data.history.map(r=>r.score)),right:all.filter(a=>a.right).length,all,sharp:all.some(a=>a.right&&a.open<=3)}}
+function badges(){const t=totals();return `<div class="badge ${t.right?'':'locked'}"><span class="star" aria-hidden="true">★</span><span><strong>Erster Treffer</strong><small>${t.right?'Dein erstes Bild erkannt':'Erkenne dein erstes Bild'}</small></span></div><div class="badge ${t.sharp?'':'locked'}"><span class="star" aria-hidden="true">★</span><span><strong>Scharfer Blick</strong><small>Mit höchstens 3 Feldern erkannt</small></span></div>`}
+function renderStats(){const t=totals();shell(`<h1>Deine Statistik</h1><p>Jede Runde zählt.</p><div class="row" style="margin-top:24px"><div class="metric"><strong>${t.rounds}</strong><span>Runden gespielt</span></div><div class="metric"><strong>${t.best}</strong><span>Bestleistung</span></div></div><h2>Deine letzten Runden</h2>${data.history.length?`<ul class="history">${data.history.slice(0,10).map(r=>`<li><span>${packs[r.pack].name}<br><small>${r.answers.filter(a=>a.right).length} von ${r.answers.length} richtig · ${new Date(r.date).toLocaleDateString('de-DE')}</small></span><strong>${r.score}<br><small>Punkte</small></strong></li>`).join('')}</ul>`:'<p class="empty">Noch keine abgeschlossene Runde. Wähle ein Thema und sammle deine ersten Punkte.</p><button class="primary" data-go="themes">Thema auswählen</button>'}`,{active:'stats'})}
+function renderProfile(){const t=totals();shell(`<div class="avatar">${data.photo?`<img src="${data.photo}" alt="Dein Profilfoto">`:esc(data.name.charAt(0).toUpperCase())}</div><h1>Hallo, ${esc(data.name)}</h1><p>Dein persönlicher Spielbereich</p><div class="row profile-actions"><button class="secondary" id="edit">Profil bearbeiten</button><button class="secondary" id="photo">Foto wählen</button></div><input type="file" accept="image/png,image/jpeg,image/webp" id="photo-input" hidden><p id="photo-error" class="notice" hidden></p><h2>Deine Erfolge</h2><div class="row"><div class="metric"><strong>${t.rounds}</strong><span>Runden gespielt</span></div><div class="metric"><strong>${t.best}</strong><span>Bestleistung</span></div></div><h2>Abzeichen</h2>${badges()}<button class="quiet" id="logout">Abmelden</button>`,{active:'profile'});$('edit').onclick=()=>{returnScreen='profile';go('edit')};$('photo').onclick=()=>$('photo-input').click();$('logout').onclick=()=>{loggedIn=false;authMode='login';go('login')};$('photo-input').onchange=()=>{const f=$('photo-input').files[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>1500000){$('photo-error').hidden=false;$('photo-error').textContent='Bitte ein JPG-, PNG- oder WebP-Bild unter 1,5 MB auswählen.';return}const reader=new FileReader();reader.onload=()=>{data.photo=reader.result;save();renderProfile()};reader.readAsDataURL(f)}}
+function renderEdit(){shell(`<h1>Dein Profil</h1><p>So möchtest du im Spiel heißen.</p><form id="edit-form"><label for="profile-name">Dein Name</label><input id="profile-name" value="${esc(data.name)}" required maxlength="30"><button class="primary">Änderungen speichern</button></form>`,{back:true});$('edit-form').onsubmit=e=>{e.preventDefault();data.name=$('profile-name').value.trim()||'Lea';save();go('profile')}}
+function renderCatalog(){shell(`<h1>Deine Sammlung</h1><p>Entdecke Themen, die zu dir passen.</p>${Object.entries(packs).map(([id,p])=>`<div class="catalog-item"><div class="row" style="align-items:center"><span class="symbol" aria-hidden="true">${p.icon}</span><strong>${p.name}</strong></div><p>${p.items.length} Bilder · Vier Antworten pro Bild</p><button class="secondary" data-toggle="${id}">${data.collection.includes(id)?'Aus Sammlung entfernen':'Zur Sammlung hinzufügen'}</button></div>`).join('')}`,{back:true});document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.toggle;data.collection=data.collection.includes(id)?data.collection.filter(x=>x!==id):[...data.collection,id];save();renderCatalog()})}
+render();
+</script></body></html>
 
